@@ -14,6 +14,8 @@ interface QuickAddProps {
   todayKey: string
   /** Vorgewählter Tag ('' = Irgendwann), zum Beispiel wenn die Schnellaufnahme aus der Woche geöffnet wird */
   initialPlannedDate?: string
+  /** Vorgewählte Art: im Kalender ein Termin, sonst eine Aufgabe */
+  initialKind?: TaskKind
   onSave: (input: NewTaskInput) => void
   onClose: () => void
   /**
@@ -34,12 +36,13 @@ interface QuickAddProps {
  * Nach dem Speichern schließt sie sich (unter Heute) oder klappt zum unteren Rand ein,
  * sodass Textfeld und Tag sichtbar bleiben. Ein Tipp ins Textfeld klappt sie wieder aus.
  * Unter "Mehr Optionen" gibt es dieselben Angaben wie in der Detailansicht.
- * Beim Tippen erkennt die KI, ob es ein Termin ist, und liest Tag und Uhrzeit aus dem Text
+ * Ob Aufgabe oder Termin, wählst du immer selbst. Beim Tippen liest die App Tag und Uhrzeit aus dem Text
  * ("Zahnarzt morgen 14:30"). Was du selbst auswählst, hat immer Vorrang.
  */
 export function QuickAdd({
   todayKey,
   initialPlannedDate = '',
+  initialKind = 'task',
   onSave,
   onClose,
   closeAfterSave = false,
@@ -50,8 +53,8 @@ export function QuickAdd({
   const [title, setTitle] = useState('')
   const [chosenDate, setChosenDate] = useState(initialPlannedDate)
   const [dueDate, setDueDate] = useState('')
-  // Selbst gewählt (null = noch nicht angefasst, dann entscheidet die Erkennung)
-  const [chosenKind, setChosenKind] = useState<TaskKind | null>(null)
+  const [kind, setKind] = useState<TaskKind>(initialKind)
+  // Selbst gewählt (noch nicht angefasst: dann gelten Tag und Uhrzeit aus dem Text)
   const [dayChosen, setDayChosen] = useState(false)
   const [chosenTime, setChosenTime] = useState<string | null>(null)
   const [autoDetect] = useState(readAutoDetect)
@@ -70,7 +73,6 @@ export function QuickAdd({
     () => (autoDetect && title.trim() !== '' ? classify(title, todayKey) : null),
     [autoDetect, title, todayKey],
   )
-  const kind: TaskKind = chosenKind ?? detected?.kind ?? 'task'
   const dateFromText = !dayChosen && detected?.date ? detected.date : undefined
   const timeFromText = chosenTime === null && detected?.time ? detected.time : undefined
   // Ein Termin ohne Tag ergibt keinen Sinn: dann heute
@@ -88,19 +90,12 @@ export function QuickAdd({
   const isEvent = kind === 'event'
 
   function changeKind(next: TaskKind) {
-    setChosenKind(next)
+    setKind(next)
   }
 
   // Tag und Uhrzeit aus dem Text übernommen: dann ohne diese Angaben speichern ("Zahnarzt" statt "Zahnarzt morgen 14:30")
   const usedText = detected !== null && (dateFromText !== undefined || timeFromText !== undefined)
-  const detectedHint =
-    usedText || (detected?.kind === 'event' && chosenKind === null)
-      ? t.ai.detected(
-          kind === 'event' ? t.fields.kindEvent : t.fields.kindTask,
-          dateFromText ? dayLabel : undefined,
-          timeFromText,
-        )
-      : null
+  const detectedHint = usedText ? t.ai.detected(dateFromText ? dayLabel : undefined, timeFromText) : null
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()

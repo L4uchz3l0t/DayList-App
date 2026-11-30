@@ -10,7 +10,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { DoneSection } from '../components/DoneSection'
 import { EmptyState } from '../components/EmptyState'
 import { Icon } from '../components/Icon'
@@ -43,6 +43,8 @@ interface CalendarViewProps {
   onMoveTo: (id: string, plannedDate: string) => void
   /** Schnellaufnahme mit diesem Tag öffnen */
   onAdd: (plannedDate: string) => void
+  /** Meldet den ausgewählten Tag (der Plus-Knopf unten legt dort einen Termin an) */
+  onSelectDay?: (dateKey: string) => void
 }
 
 interface CalendarDayProps {
@@ -88,11 +90,12 @@ function CalendarDay({ dateKey, count, hasEvent, todayKey, selected, onSelect }:
  * Aufgaben lassen sich auf einen anderen Tag ziehen:
  * am Computer mit der Maus, auf dem Handy nach kurzem Gedrückthalten (damit normales Scrollen weiter funktioniert).
  */
-export function CalendarView({ tasks, todayKey, onToggle, onOpen, onMove, onMoveTo, onAdd }: CalendarViewProps) {
+export function CalendarView({ tasks, todayKey, onToggle, onOpen, onMove, onMoveTo, onAdd, onSelectDay }: CalendarViewProps) {
   const { t } = useI18n()
   const today = parseDateKey(todayKey)
   const [month, setMonth] = useState({ year: today.getFullYear(), month: today.getMonth() })
   const [selectedKey, setSelectedKey] = useState(todayKey)
+  useEffect(() => onSelectDay?.(selectedKey), [selectedKey, onSelectDay])
   // Richtung des letzten Wechsels, damit Monat und Tag von der passenden Seite hereingleiten
   const [direction, setDirection] = useState<'next' | 'previous' | null>(null)
   const [draggedId, setDraggedId] = useState<string | null>(null)

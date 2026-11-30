@@ -210,6 +210,12 @@ export const de = {
     test: 'Test-Nachricht schicken',
     testSent: 'Test verschickt. Die Nachricht sollte gleich erscheinen.',
     failed: 'Das hat nicht geklappt. Ist der Erinnerungsdienst in Supabase eingerichtet?',
+    dailyLabel: 'Tägliche Erinnerung',
+    dailyHint: 'Einmal am Tag, wenn für heute noch Aufgaben offen sind',
+    dailyTime: 'Uhrzeit',
+    dailyNote: 'Sind um diese Zeit alle Aufgaben von heute erledigt, kommt keine Nachricht.',
+    dailySetup: 'Für die tägliche Erinnerung fehlt in Supabase noch die Tabelle. Führe einmal supabase/daily-reminder.sql aus.',
+    dailyFailed: (detail: string) => `Die tägliche Erinnerung ließ sich nicht speichern (${detail}).`,
   },
   groups: {
     pin: (name: string) => `${q(name)} anpinnen`,
@@ -330,11 +336,11 @@ export const de = {
     sourceCloud: 'Geplant von deiner KI.',
     error: (detail: string) => `Deine KI hat nicht geantwortet (${detail}). Prüf den Dienst „ai“ in Supabase.`,
     autoHeading: 'Schnellaufnahme',
-    autoLabel: 'Aufgabe oder Termin automatisch erkennen',
+    autoLabel: 'Tag und Uhrzeit automatisch erkennen',
     autoHint:
-      'Beim Tippen liest die App Tag und Uhrzeit aus dem Text, zum Beispiel „Zahnarzt morgen 14:30“. Den Marker kannst du jederzeit umstellen.',
-    detected: (kind: string, day?: string, time?: string) =>
-      `Erkannt: ${[kind, day, time && `${time} Uhr`].filter(Boolean).join(', ')}`,
+      'Beim Tippen liest die App Tag und Uhrzeit aus dem Text, zum Beispiel „Zahnarzt morgen 14:30“. Ob es eine Aufgabe oder ein Termin ist, wählst du selbst.',
+    detected: (day?: string, time?: string) =>
+      `Erkannt: ${[day, time && `${time} Uhr`].filter(Boolean).join(', ')}`,
   },
   backup: {
     heading: 'Sicherung als Datei',
@@ -541,6 +547,12 @@ export const en: Messages = {
     test: 'Send test notification',
     testSent: 'Test sent. The notification should appear shortly.',
     failed: 'That did not work. Is the reminder service set up in Supabase?',
+    dailyLabel: 'Daily reminder',
+    dailyHint: 'Once a day, if tasks for today are still open',
+    dailyTime: 'Time',
+    dailyNote: 'If all of today’s tasks are done by then, no message is sent.',
+    dailySetup: 'The table for the daily reminder is missing in Supabase. Run supabase/daily-reminder.sql once.',
+    dailyFailed: (detail) => `The daily reminder could not be saved (${detail}).`,
   },
   groups: {
     pin: (name) => `Pin ${qEn(name)}`,
@@ -659,9 +671,9 @@ export const en: Messages = {
     sourceCloud: 'Planned by your AI.',
     error: (detail) => `Your AI did not answer (${detail}). Check the “ai” function in Supabase.`,
     autoHeading: 'Quick add',
-    autoLabel: 'Detect task or appointment automatically',
-    autoHint: 'While you type, the app reads day and time from the text, for example “dentist tomorrow 2:30pm”. You can switch the marker at any time.',
-    detected: (kind, day, time) => `Detected: ${[kind, day, time].filter(Boolean).join(', ')}`,
+    autoLabel: 'Detect day and time automatically',
+    autoHint: 'While you type, the app reads day and time from the text, for example “dentist tomorrow 2:30pm”. Whether it is a task or an appointment is up to you.',
+    detected: (day, time) => `Detected: ${[day, time].filter(Boolean).join(', ')}`,
   },
   backup: {
     heading: 'Backup file',

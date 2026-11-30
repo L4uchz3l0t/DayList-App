@@ -32,6 +32,7 @@ import { describeGroupError } from './groups/components/groupErrors'
 import { useGroups } from './groups/useGroups'
 import { isGoogleEventId } from './google/googleCalendar'
 import { useGoogleCalendar } from './google/useGoogleCalendar'
+import type { TaskKind } from './tasks/types'
 import './App.css'
 
 /** Rückmeldung nach dem Verschieben, besonders wenn die Aufgabe aus der aktuellen Ansicht verschwindet */
@@ -71,6 +72,10 @@ function App() {
   const [openGroupId, setOpenGroupId] = useState<string | null>(null)
   /** Vorgewählter Tag der offenen Schnellaufnahme ('' = Irgendwann), null = geschlossen */
   const [quickAddDay, setQuickAddDay] = useState<string | null>(null)
+  /** Art, die die Schnellaufnahme vorwählt: im Kalender ein Termin */
+  const [quickAddKind, setQuickAddKind] = useState<TaskKind>('task')
+  /** Der Tag, der im Kalender gerade ausgewählt ist (für den Plus-Knopf) */
+  const [calendarDay, setCalendarDay] = useState<string | null>(null)
   const [openTaskId, setOpenTaskId] = useState<string | null>(null)
   const [moveTaskId, setMoveTaskId] = useState<string | null>(null)
   const [themePreference, setThemePreference] = useState<ThemePreference>(getThemePreference)
@@ -227,16 +232,24 @@ function App() {
   const viewProps = { tasks, todayKey, onToggle: toggleTask, onOpen: setOpenTaskId, onMove: setMoveTaskId }
   const calendarProps = { ...viewProps, tasks: tasksWithGroups, onToggle: handleToggle, onOpen: handleOpen }
 
+  /** Schnellaufnahme öffnen: Tag ('' = Irgendwann) und Art vorgewählt */
+  function openQuickAdd(day: string, kind: TaskKind = 'task') {
+    setQuickAddKind(kind)
+    setQuickAddDay(day)
+  }
+
   function renderView() {
     switch (activeView) {
       case 'today':
-        return <TodayView {...calendarProps} onAdd={() => setQuickAddDay(todayKey)} />
+        return <TodayView {...calendarProps} onAdd={() => openQuickAdd(todayKey)} />
       case 'week':
-        return <CalendarView {...calendarProps} onMoveTo={handleMove} onAdd={setQuickAddDay} />
+        return (
+          <CalendarView {...calendarProps} onMoveTo={handleMove} onAdd={(day) => openQuickAdd(day)} onSelectDay={setCalendarDay} />
+        )
       case 'inbox':
-        return <InboxView {...viewProps} onAdd={() => setQuickAddDay('')} />
+        return <InboxView {...viewProps} onAdd={() => openQuickAdd('')} />
       case 'all':
-        return <AllView {...viewProps} onAdd={() => setQuickAddDay('')} />
+        return <AllView {...viewProps} onAdd={() => openQuickAdd('')} />
       case 'groups':
         return (
           <GroupsView
@@ -304,12 +317,19 @@ function App() {
 
       {/* In Gruppen hat der Plus-Knopf eine eigene Aufgabe (neue Gruppe, Aufgabe zuteilen) */}
       {status === 'ready' && activeView !== 'groups' && activeView !== 'ai' && activeView !== 'settings' && (
-        <AddButton onClick={() => setQuickAddDay(activeView === 'today' ? todayKey : '')} />
+        <AddButton
+          onClick={() =>
+            activeView === 'week'
+              ? openQuickAdd(calendarDay ?? todayKey, 'event')
+              : openQuickAdd(activeView === 'today' ? todayKey : '')
+          }
+        />
       )}
       {quickAdd.shown !== null && (
         <QuickAdd
           todayKey={todayKey}
           initialPlannedDate={quickAdd.shown}
+          initialKind={quickAddKind}
           onSave={addTask}
           onClose={closeQuickAdd}
           closeAfterSave={activeView === 'today'}

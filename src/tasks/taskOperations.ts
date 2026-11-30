@@ -1,5 +1,5 @@
 import { createId } from './createId'
-import { toDateKey } from './dates'
+import { addDays, toDateKey } from './dates'
 import { nextOccurrence } from './repeat'
 import type { Task, TaskKind, TaskPriority, TaskRepeat, TaskStatus } from './types'
 
@@ -101,8 +101,10 @@ export function toggleTaskStatus(tasks: Task[], id: string, now: string): Task[]
   if (!task) return tasks
   if (task.status === 'open') {
     const todayKey = toDateKey(new Date(now))
-    // Erledigt vor dem geplanten Tag: der nächste Eintrag kommt nach diesem Tag, sonst nach heute
-    const after = task.plannedDate && task.plannedDate > todayKey ? task.plannedDate : todayKey
+    // Pünktlich oder früher erledigt: der nächste Eintrag kommt nach dem geplanten Tag.
+    // Verpasst (überfällig): der nächste Tag des Rhythmus ab heute, also auch heute selbst.
+    const after =
+      task.plannedDate && task.plannedDate >= todayKey ? task.plannedDate : toDateKey(addDays(new Date(now), -1))
     const next = task.kind === 'event' ? null : nextOccurrence(task, after, now)
     const updated = updateTask(tasks, id, { status: 'done', repeat: undefined }, now)
     if (!next) return updateTask(tasks, id, { status: 'done' }, now)

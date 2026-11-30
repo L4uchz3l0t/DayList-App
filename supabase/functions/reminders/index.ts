@@ -1,7 +1,8 @@
 // DayList-Erinnerungsdienst (Supabase Edge Function "reminders")
 //
 // GET                      → liefert den öffentlichen Schlüssel für Push-Nachrichten
-// POST mit x-cron-secret   → schickt alle fälligen Erinnerungen, eigene und aus Gruppen (läuft jede Minute per Cron)
+// POST mit x-cron-secret   → schickt alle fälligen Erinnerungen, eigene und aus Gruppen (läuft jede Minute per Cron),
+//                            dazu die tägliche Erinnerung an offene Aufgaben (Tabelle daily_reminders)
 // POST von der App         → schickt eine Test-Nachricht an die Geräte des angemeldeten Kontos
 //
 // Geheimnisse (Edge Functions → Secrets): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_CONTACT, CRON_SECRET.
@@ -16,6 +17,8 @@ const WINDOW_MINUTES = 15
 
 interface TaskData {
   title?: string
+  kind?: string
+  plannedDate?: string
   status?: string
   time?: string
   reminder?: number
@@ -152,6 +155,67 @@ async function dueGroupTasks(from: Date, now: Date): Promise<Due[]> {
   return due
 }
 
+/** Datum "JJJJ-MM-TT" und Uhrzeit "HH:MM" in einer Zeitzone */
+function localNow(now: Date, timeZone: string) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now)
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '00'
+  return { date: `${part('year')}-${part('month')}-${part('day')}`, time: `${part('hour')}:${part('minute')}` }
+}
+
+const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
+
+/** Text der täglichen Erinnerung, zum Beispiel "Noch 3 Aufgaben für heute" / "Wäsche, Bad putzen und 1 weitere" */
+function dailyMessage(titles: string[]) {
+  const title = titles.length === 1 ? 'Noch 1 Aufgabe für heute' : `Noch ${titles.length} Aufgaben für heute`
+  const shown = titles.slice(0, 2)
+  const rest = titles.length - shown.length
+  const body = rest > 0 ? `${shown.join(', ')} und ${rest} weitere` : shown.join(' und ')
+  return { title, body }
+}
+
+/**
+ * Tägliche Erinnerung: Ist bei jemandem die gewählte Uhrzeit erreicht (bis zu WINDOW_MINUTES später)
+ * und sind für heute noch Aufgaben offen (auch überfällige), gibt es eine Nachricht. Termine zählen nicht.
+ */
+async function dueDaily(now: Date): Promise<Due[]> {
+  const { data: settings, error } = await admin.from('daily_reminders').select('user_id, time, time_zone').eq('enabled', true)
+  if (error) throw error
+  const due: Due[] = []
+  for (const setting of settings ?? []) {
+    let local
+    try {
+      local = localNow(now, setting.time_zone)
+    } catch {
+      local = localNow(now, 'Europe/Berlin')
+    }
+    const late = toMinutes(local.time) - toMinutes(setting.time)
+    if (late < 0 || late >= WINDOW_MINUTES) continue
+    const { data: rows, error: taskError } = await admin
+      .from('tasks')
+      .select('data')
+      .eq('user_id', setting.user_id)
+      .eq('deleted', false)
+      .lte('data->>plannedDate', local.date)
+    if (taskError) throw taskError
+    const open = (rows ?? [])
+      .map((row) => row.data as TaskData)
+      .filter((data) => data.status === 'open' && data.kind !== 'event' && data.plannedDate)
+      .map((data) => data.title ?? '')
+    if (open.length === 0) continue
+    // Pro Tag nur einmal: Schlüssel "daily", Zeitpunkt = das heutige Datum
+    due.push({ user_id: setting.user_id, key: 'daily', remind_at: local.date, payload: { ...dailyMessage(open), tag: 'daily' } })
+  }
+  return due
+}
+
 /** Fällige Erinnerungen suchen und jede nur einmal verschicken (Tabelle push_sent) */
 async function sendDueReminders() {
   const now = new Date()
@@ -161,7 +225,12 @@ async function sendDueReminders() {
     console.error('Gruppenaufgaben nicht lesbar', error.message)
     return [] as Due[]
   })
-  const due = [...(await dueTasks(from, now)), ...groupDue]
+  // Die tägliche Erinnerung ist optional: ohne Tabelle daily_reminders fällt sie weg
+  const dailyDue = await dueDaily(now).catch((error) => {
+    console.error('Tägliche Erinnerung nicht lesbar', error.message)
+    return [] as Due[]
+  })
+  const due = [...(await dueTasks(from, now)), ...groupDue, ...dailyDue]
   if (due.length === 0) return { due: 0, sent: 0 }
 
   // Nur Erinnerungen, die noch nicht verschickt wurden: neue Zeilen kommen zurück, vorhandene nicht

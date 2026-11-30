@@ -1,11 +1,11 @@
 /** Das Aussehen der App. Alle Designs haben dieselben Funktionen, nur Farben, Schrift und Formen ändern sich. */
 export type DesignId = 'block' | 'fahrplan' | 'karoheft' | 'riso' | 'classic'
 
-export const DESIGNS: DesignId[] = ['block', 'fahrplan', 'karoheft', 'riso', 'classic']
+export const DESIGNS: DesignId[] = ['karoheft', 'block', 'fahrplan', 'riso', 'classic']
 
 const STORAGE_KEY = 'design'
 
-/** Standard ist der Abreißkalender */
+/** Standard ist das Karoheft */
 export function getDesign(): DesignId {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
@@ -13,7 +13,7 @@ export function getDesign(): DesignId {
   } catch {
     // Speicher nicht verfügbar: Standard verwenden
   }
-  return 'block'
+  return 'karoheft'
 }
 
 /** Setzt das Design auf der Seite (siehe styles/designs/) und merkt sich die Wahl auf diesem Gerät. */

@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react'
 import { disablePush, enablePush, getPushState, PushDeniedError, sendTestPush, type PushState } from '../sync/push'
+import {
+  DEFAULT_DAILY_REMINDER,
+  DailyReminderSetupError,
+  loadDailyReminder,
+  saveDailyReminder,
+  type DailyReminder,
+} from '../sync/dailyReminder'
 import { useI18n } from '../i18n/useI18n'
 
 interface ReminderSettingsProps {
@@ -64,6 +71,7 @@ export function ReminderSettings({ signedIn }: ReminderSettingsProps) {
             {t.reminders.disable}
           </button>
         </div>
+        <DailyReminderField />
       </>
     )
   } else if (state === 'off') {
@@ -90,5 +98,76 @@ export function ReminderSettings({ signedIn }: ReminderSettingsProps) {
         </p>
       )}
     </section>
+  )
+}
+
+/** Schalter und Uhrzeit für die tägliche Erinnerung an offene Aufgaben (gespeichert in der Cloud) */
+function DailyReminderField() {
+  const { t } = useI18n()
+  const [value, setValue] = useState<DailyReminder | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    loadDailyReminder()
+      .then((loaded) => !cancelled && setValue(loaded))
+      .catch((error: unknown) => {
+        if (cancelled) return
+        setValue(DEFAULT_DAILY_REMINDER)
+        setProblem(error instanceof DailyReminderSetupError ? t.reminders.dailySetup : t.reminders.dailyFailed(errorText(error)))
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [t])
+
+  async function change(next: DailyReminder) {
+    setValue(next)
+    setProblem(null)
+    try {
+      await saveDailyReminder(next)
+    } catch (error) {
+      console.error('Tägliche Erinnerung', error)
+      setProblem(error instanceof DailyReminderSetupError ? t.reminders.dailySetup : t.reminders.dailyFailed(errorText(error)))
+    }
+  }
+
+  if (!value) return null
+  return (
+    <div className="daily-reminder">
+      <label className="group-switch">
+        <span className="daily-reminder__label">
+          <span className="daily-reminder__title">{t.reminders.dailyLabel}</span>
+          <span className="settings__text">{t.reminders.dailyHint}</span>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          className="group-switch__input"
+          checked={value.enabled}
+          onChange={(event) => void change({ ...value, enabled: event.target.checked })}
+        />
+      </label>
+      {value.enabled && (
+        <>
+          <label className="daily-reminder__time">
+            <span>{t.reminders.dailyTime}</span>
+            <input
+              type="time"
+              className="field daily-reminder__input"
+              value={value.time}
+              required
+              onChange={(event) => event.target.value && void change({ ...value, time: event.target.value })}
+            />
+          </label>
+          <p className="settings__text">{t.reminders.dailyNote}</p>
+        </>
+      )}
+      {problem && (
+        <p className="settings__text settings__status settings__status--warn" role="alert">
+          {problem}
+        </p>
+      )}
+    </div>
   )
 }

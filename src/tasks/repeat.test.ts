@@ -35,9 +35,15 @@ describe('Wiederholende Aufgaben', () => {
     expect(next.remindAt).toBeDefined()
   })
 
-  it('springt bei verspätet erledigten Aufgaben hinter heute', () => {
-    const tasks = toggleTaskStatus([task({ plannedDate: '2026-10-20', repeat: 'daily' })], 'a', NOW)
-    expect(tasks[1].plannedDate).toBe('2026-10-27')
+  it('bringt verpasste Aufgaben am nächsten Tag des Rhythmus ab heute zurück', () => {
+    const daily = toggleTaskStatus([task({ plannedDate: '2026-10-20', repeat: 'daily' })], 'a', NOW)
+    expect(daily[1].plannedDate).toBe('2026-10-26')
+    // Wöchentlich am Dienstag, verpasst und am Montag erledigt: nächster Dienstag
+    const weekly = toggleTaskStatus([task({ plannedDate: '2026-10-20', repeat: 'weekly' })], 'a', NOW)
+    expect(weekly[1].plannedDate).toBe('2026-10-27')
+    // Wöchentlich am Montag, eine Woche verpasst: heute
+    const monday = toggleTaskStatus([task({ plannedDate: '2026-10-19', repeat: 'weekly' })], 'a', NOW)
+    expect(monday[1].plannedDate).toBe('2026-10-26')
   })
 
   it('nimmt den neuen Eintrag beim Wieder-Öffnen zurück', () => {
