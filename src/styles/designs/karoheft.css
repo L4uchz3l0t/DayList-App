@@ -1,5 +1,5 @@
 /*
-  Design "Karoheft": Die App als Collegeblock. Ein kariertes Blatt mit Spirale oben, roter Rand links,
+  Design "Karoheft": Die App als kariertes Blatt, roter Rand links,
   Handschrift (Shantell Sans). Alles steht in den Kästchenreihen: jede Zeile ist genau ein Kästchen (24px) hoch
   und beginnt auf einer Linie. Erledigtes wird abgehakt, Termine sind mit Textmarker angestrichen.
 */
@@ -10,11 +10,9 @@
   --kh-marker: #e6f57a;
   --kh-marker-text: #1d2340;
   --kh-paper: #ffffff;
-  --kh-desk: #dfe4ea;
-  --kh-wire: #7d8391;
   --kh: 24px;
 
-  --color-statusbar: #dfe4ea;
+  --color-statusbar: #ffffff;
   --color-bg: #ffffff;
   --color-surface: #ffffff;
   --color-surface-muted: #eef3fa;
@@ -58,11 +56,9 @@
   --kh-marker: #c8e64a;
   --kh-marker-text: #161a2e;
   --kh-paper: #161a2e;
-  --kh-desk: #0c0f1a;
-  --kh-wire: #9aa1b5;
   --kh-ink: #8ea6ff;
 
-  --color-statusbar: #0c0f1a;
+  --color-statusbar: #161a2e;
   --color-bg: #161a2e;
   --color-surface: #161a2e;
   --color-surface-muted: #20263f;
@@ -96,20 +92,22 @@
 
 
 /*
-  Raster: Das Blatt (.app__main) trägt die Kästchen, sie beginnen an seiner Oberkante.
+  Raster: Die ganze Seite ist ein kariertes Blatt. Die Kästchen beginnen an der Oberkante von .app__main.
   Regel für alles darauf: Höhen und Abstände sind Vielfache von 24px, Text hat line-height 24px.
   Aufgabenzeilen haben 12px Innenabstand oben und unten, deshalb beginnt die Liste 12px über einer Linie.
 */
 [data-design='karoheft'] body {
-  background: var(--kh-desk);
+  background-color: var(--kh-paper);
+  background-image:
+    linear-gradient(var(--kh-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--kh-grid) 1px, transparent 1px);
+  background-size: var(--kh) var(--kh);
 }
 
 [data-design='karoheft'] .app__main {
   position: relative;
-  width: calc(100% - 16px);
-  margin-top: 20px;
+  padding-top: 0;
   padding-left: 74px;
-  border-radius: 2px 2px 0 0;
   background-color: var(--kh-paper);
   background-image:
     linear-gradient(90deg, transparent 60px, var(--kh-margin) 60px, var(--kh-margin) 62px, transparent 62px),
@@ -119,29 +117,7 @@
     100% 100%,
     var(--kh) var(--kh),
     var(--kh) var(--kh);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
   line-height: var(--kh);
-}
-
-/* Erste Reihe: Löcher für die Spirale */
-[data-design='karoheft'] .app__main::before {
-  content: '';
-  display: block;
-  height: var(--kh);
-  margin: 0 -16px 0 -74px;
-  background: radial-gradient(circle at 12px 12px, var(--kh-desk) 4.5px, transparent 5px) 0 0 / var(--kh) var(--kh) repeat-x;
-}
-
-/* Die Spirale selbst: Drahtbögen, die oben über das Blatt hinausragen */
-[data-design='karoheft'] .app__main::after {
-  content: '';
-  position: absolute;
-  top: -14px;
-  right: 0;
-  left: 0;
-  height: 26px;
-  background: radial-gradient(ellipse 5px 12px at 12px 13px, transparent 2.5px, var(--kh-wire) 3px, var(--kh-wire) 4.5px, transparent 5px) 0 0 / var(--kh) 100% repeat-x;
-  pointer-events: none;
 }
 
 /* Kopf: Datum in drei Reihen, Überschrift in zwei Reihen */

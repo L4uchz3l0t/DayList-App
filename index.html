@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- Die App bringt ihr eigenes dunkles Design mit, der Browser soll nichts selbst abdunkeln -->
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#dfe4ea" />
+    <meta name="theme-color" content="#ffffff" />
     <script>
       // Gewähltes Design sofort setzen, bevor die Seite gezeichnet wird (kein kurzes Aufblitzen)
       try {
@@ -18,7 +18,7 @@
         document.documentElement.dataset.design = design
         document.documentElement.dataset.mode = dark ? 'dark' : 'light'
         // Ungefähre Farbe der Statusleiste; die App setzt danach die genaue (design.ts)
-        document.querySelector('meta[name="theme-color"]').content = dark ? '#0c0f1a' : '#dfe4ea'
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#161a2e' : '#ffffff'
       } catch (e) {}
     </script>
     <meta name="apple-mobile-web-app-title" content="DayList" />

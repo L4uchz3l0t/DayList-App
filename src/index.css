@@ -21,10 +21,16 @@
 }
 
 html {
+  /* Keine sichtbare Scrollleiste: gescrollt wird weiter mit Finger, Mausrad oder Touchpad */
+  scrollbar-width: none;
   /* Kein hellblaues Rechteck beim Antippen auf dem Handy */
   -webkit-tap-highlight-color: transparent;
   /* Seitliches Wischen blättert nicht im Browserverlauf zurück (im Kalender wechselt es Monat und Tag) */
   overscroll-behavior-x: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
 }
 
 body {
