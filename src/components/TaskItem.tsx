@@ -46,7 +46,7 @@ export function TaskItem({ task, todayKey, onToggle, onOpen, onMove, showPlanned
       {...drag?.listeners}
     >
       {isEvent ? (
-        <span className="task-item__when">
+        <span className={`task-item__when${task.time ? '' : ' task-item__when--all-day'}`}>
           {task.time ?? t.task.allDay}
           {task.google?.endTime && <span className="task-item__until">{task.google.endTime}</span>}
         </span>

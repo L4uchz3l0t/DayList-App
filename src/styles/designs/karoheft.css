@@ -1,6 +1,7 @@
 /*
-  Design "Karoheft": Die App als Schulheft. Kariertes Papier, roter Rand links, Handschrift (Shantell Sans).
-  Erledigtes wird abgehakt, Termine sind mit Textmarker angestrichen, der Kalender schraffiert statt füllt.
+  Design "Karoheft": Die App als Collegeblock. Ein kariertes Blatt mit Spirale oben, roter Rand links,
+  Handschrift (Shantell Sans). Alles steht in den Kästchenreihen: jede Zeile ist genau ein Kästchen (24px) hoch
+  und beginnt auf einer Linie. Erledigtes wird abgehakt, Termine sind mit Textmarker angestrichen.
 */
 :root[data-design='karoheft'] {
   --font-family: 'Shantell Sans Variable', 'Comic Sans MS', system-ui, sans-serif;
@@ -9,8 +10,11 @@
   --kh-marker: #e6f57a;
   --kh-marker-text: #1d2340;
   --kh-paper: #ffffff;
+  --kh-desk: #dfe4ea;
+  --kh-wire: #7d8391;
+  --kh: 24px;
 
-  --color-statusbar: #ffffff;
+  --color-statusbar: #dfe4ea;
   --color-bg: #ffffff;
   --color-surface: #ffffff;
   --color-surface-muted: #eef3fa;
@@ -54,9 +58,11 @@
   --kh-marker: #c8e64a;
   --kh-marker-text: #161a2e;
   --kh-paper: #161a2e;
+  --kh-desk: #0c0f1a;
+  --kh-wire: #9aa1b5;
   --kh-ink: #8ea6ff;
 
-  --color-statusbar: #161a2e;
+  --color-statusbar: #0c0f1a;
   --color-bg: #161a2e;
   --color-surface: #161a2e;
   --color-surface-muted: #20263f;
@@ -88,147 +94,141 @@
   --heat-text-4: #eef0f8;
 }
 
-/* Kariertes Papier (24px Kästchen) */
+
+/*
+  Raster: Das Blatt (.app__main) trägt die Kästchen, sie beginnen an seiner Oberkante.
+  Regel für alles darauf: Höhen und Abstände sind Vielfache von 24px, Text hat line-height 24px.
+  Aufgabenzeilen haben 12px Innenabstand oben und unten, deshalb beginnt die Liste 12px über einer Linie.
+*/
 [data-design='karoheft'] body {
+  background: var(--kh-desk);
+}
+
+[data-design='karoheft'] .app__main {
+  position: relative;
+  width: calc(100% - 16px);
+  margin-top: 20px;
+  padding-left: 74px;
+  border-radius: 2px 2px 0 0;
   background-color: var(--kh-paper);
   background-image:
+    linear-gradient(90deg, transparent 60px, var(--kh-margin) 60px, var(--kh-margin) 62px, transparent 62px),
     linear-gradient(var(--kh-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--kh-grid) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-size:
+    100% 100%,
+    var(--kh) var(--kh),
+    var(--kh) var(--kh);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+  line-height: var(--kh);
 }
 
-/* Roter Heftrand links */
-[data-design='karoheft'] .app__main {
-  padding-left: 68px;
-  background: linear-gradient(90deg, transparent 55px, var(--kh-margin) 55px, var(--kh-margin) 57px, transparent 57px);
+/* Erste Reihe: Löcher für die Spirale */
+[data-design='karoheft'] .app__main::before {
+  content: '';
+  display: block;
+  height: var(--kh);
+  margin: 0 -16px 0 -74px;
+  background: radial-gradient(circle at 12px 12px, var(--kh-desk) 4.5px, transparent 5px) 0 0 / var(--kh) var(--kh) repeat-x;
 }
 
-[data-design='karoheft'] .app-header__title {
-  font-size: 2.25rem;
-  font-weight: 700;
-  text-decoration: underline double var(--color-accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
+/* Die Spirale selbst: Drahtbögen, die oben über das Blatt hinausragen */
+[data-design='karoheft'] .app__main::after {
+  content: '';
+  position: absolute;
+  top: -14px;
+  right: 0;
+  left: 0;
+  height: 26px;
+  background: radial-gradient(ellipse 5px 12px at 12px 13px, transparent 2.5px, var(--kh-wire) 3px, var(--kh-wire) 4.5px, transparent 5px) 0 0 / var(--kh) 100% repeat-x;
+  pointer-events: none;
+}
+
+/* Kopf: Datum in drei Reihen, Überschrift in zwei Reihen */
+[data-design='karoheft'] .app-header {
+  padding: var(--kh) 0 0;
+}
+
+[data-design='karoheft'] .app-header__top {
+  min-height: calc(var(--kh) * 3);
+}
+
+[data-design='karoheft'] .app-header__date {
+  align-items: flex-start;
+  gap: var(--space-2);
 }
 
 [data-design='karoheft'] .app-header__day {
-  font-size: 2.75rem;
+  font-size: 3.25rem;
   font-weight: 700;
+  line-height: calc(var(--kh) * 3);
+  letter-spacing: -0.02em;
   color: var(--color-accent);
 }
 
-[data-design='karoheft'] .app-header__theme,
-[data-design='karoheft'] .calendar-view__nav {
-  border-color: transparent;
+[data-design='karoheft'] .app-header__date-text,
+[data-design='karoheft'] .app-header__weekday {
+  line-height: var(--kh);
+}
+
+[data-design='karoheft'] .app-header__weekday {
+  font-size: 1.125rem;
+}
+
+[data-design='karoheft'] .app-header__month {
+  font-size: 0.9375rem;
+}
+
+[data-design='karoheft'] .app-header__actions {
+  gap: 0;
+  margin-top: 12px;
+}
+
+[data-design='karoheft'] .app-header__theme {
+  width: 44px;
+  height: calc(var(--kh) * 2);
+  border: none;
+  border-radius: 0;
   background: transparent;
 }
 
-[data-design='karoheft'] .task-section__dot {
-  display: none;
+[data-design='karoheft'] .app-header__theme[aria-pressed='true'] {
+  color: var(--color-accent);
+  box-shadow: inset 0 -3px 0 var(--color-accent);
 }
 
-[data-design='karoheft'] .task-section__title {
-  font-size: 1.25rem;
+[data-design='karoheft'] .app-header__title {
+  margin: var(--kh) 0 0;
+  font-size: 2.125rem;
   font-weight: 700;
-  text-decoration: underline;
+  line-height: calc(var(--kh) * 2);
+  text-decoration: underline double var(--color-accent);
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
 
-[data-design='karoheft'] .task-section__list {
-  gap: 0;
-}
-
-/* Kästchen und Uhrzeiten ragen in den Heftrand, die Liste darf dort nicht abschneiden */
-[data-design='karoheft'] .task-section__inner {
-  overflow-clip-margin: 68px;
-}
-
-/* Aufgaben stehen direkt auf dem Papier, das Kästchen sitzt im Heftrand */
-[data-design='karoheft'] .task-item {
-  gap: 26px;
-  margin-left: -52px;
-  padding: var(--space-2) 0;
+/* Fortschritt: Text in einer Reihe, der Balken mittig in der nächsten */
+[data-design='karoheft'] .day-progress {
+  margin: var(--kh) 0 0;
+  padding: 0;
   border: none;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
 
-[data-design='karoheft'] .task-item--event {
-  gap: var(--space-4);
-  margin-left: -64px;
+[data-design='karoheft'] .day-progress__row {
+  margin: 0;
+  line-height: var(--kh);
 }
 
-[data-design='karoheft'] .task-item__title {
-  font-weight: 500;
-}
-
-/* Von Hand gezeichnetes Kästchen: leicht schief, ungleiche Ecken */
-[data-design='karoheft'] .task-item__check {
-  color: var(--color-accent);
-}
-
-[data-design='karoheft'] .task-item__check::before {
-  width: 22px;
-  height: 22px;
-  border: 2px solid var(--color-text);
-  border-radius: 3px 5px 2px 6px;
-  background: var(--kh-paper);
-  transform: rotate(-3deg);
-}
-
-[data-design='karoheft'] .task-item--done .task-item__check::before {
-  border-color: var(--color-text-muted);
-  background: var(--kh-paper);
-}
-
-[data-design='karoheft'] .task-item__check svg {
-  transform: rotate(-6deg) scale(1.25);
-  stroke-width: 3;
-}
-
-/* Termine: Uhrzeit wie mit Textmarker angestrichen */
-[data-design='karoheft'] .task-item__when {
-  min-width: 48px;
-  padding: 0 4px;
-  border-radius: 2px 6px 3px 5px;
-  background: var(--kh-marker);
-  color: var(--kh-marker-text);
-  font-weight: 700;
-}
-
-[data-design='karoheft'] .task-item__tag {
-  border-radius: 2px;
-  background: transparent;
-  padding-inline: 0;
-}
-
-[data-design='karoheft'] .task-section__now {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-left: -52px;
-  color: var(--kh-margin);
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-
-[data-design='karoheft'] .task-section__now-line {
-  flex: 1;
-  height: 0;
-  border-top: 2px dashed var(--kh-margin);
-}
-
-[data-design='karoheft'] .day-progress {
-  padding: 0;
-  border: none;
-  background: transparent;
-  box-shadow: none;
+[data-design='karoheft'] .day-progress__percent {
+  line-height: var(--kh);
 }
 
 [data-design='karoheft'] .day-progress__track {
-  height: 10px;
+  height: 12px;
+  margin: 6px 0;
   border: 2px solid var(--color-text);
   border-radius: 3px 6px 2px 5px;
   background: transparent;
@@ -237,6 +237,185 @@
 [data-design='karoheft'] .day-progress__bar {
   border-radius: 0;
   background: repeating-linear-gradient(45deg, var(--kh-ink) 0 2px, transparent 2px 5px);
+}
+
+/* Bereiche: eine leere Reihe Abstand, dann die Überschrift */
+[data-design='karoheft'] .task-section {
+  margin: 0;
+}
+
+[data-design='karoheft'] .task-section__header {
+  min-height: calc(var(--kh) * 2);
+  margin: 0;
+  padding-top: var(--kh);
+  align-items: flex-start;
+}
+
+[data-design='karoheft'] .task-section__dot {
+  display: none;
+}
+
+[data-design='karoheft'] .task-section__title {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: var(--kh);
+}
+
+[data-design='karoheft'] .task-section__title > :not(.task-section__collapse),
+[data-design='karoheft'] .task-section__collapse > span:first-child {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+[data-design='karoheft'] .task-section__collapse {
+  min-height: var(--kh);
+  margin: 0;
+  line-height: var(--kh);
+}
+
+[data-design='karoheft'] .task-section__count {
+  min-width: 0;
+  padding: 0 4px;
+  background: transparent;
+  line-height: var(--kh);
+}
+
+/* Die Liste darf in den Heftrand ragen (Kästchen, Uhrzeiten) */
+[data-design='karoheft'] .task-section__inner {
+  overflow-clip-margin: 80px;
+}
+
+[data-design='karoheft'] .task-section__list {
+  gap: 0;
+  margin: -12px 0 12px;
+}
+
+[data-design='karoheft'] .task-item {
+  align-items: flex-start;
+  gap: 14px;
+  min-height: calc(var(--kh) * 2);
+  margin-left: -62px;
+  padding: 12px 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  line-height: var(--kh);
+}
+
+[data-design='karoheft'] .task-item__body {
+  gap: 0;
+  line-height: var(--kh);
+}
+
+[data-design='karoheft'] .task-item__title {
+  font-weight: 500;
+  line-height: var(--kh);
+}
+
+[data-design='karoheft'] .task-item__meta {
+  gap: 0 var(--space-3);
+}
+
+[data-design='karoheft'] .task-item__tag {
+  min-height: var(--kh);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  line-height: var(--kh);
+}
+
+/* Weitere Knöpfe der Zeile (Verschieben) sitzen ebenfalls in einer Reihe */
+[data-design='karoheft'] .task-item__move {
+  height: 48px;
+  margin: -12px -8px -12px 0;
+}
+
+/* Handgezeichnetes Kästchen, genau in einem Rasterfeld des Heftrands */
+[data-design='karoheft'] .task-item__check {
+  width: 48px;
+  height: 48px;
+  margin: -12px 0;
+  color: var(--color-accent);
+}
+
+[data-design='karoheft'] .task-item__check::before {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--color-text);
+  border-radius: 3px 5px 2px 6px;
+  background: transparent;
+  transform: rotate(-3deg);
+}
+
+[data-design='karoheft'] .task-item--done .task-item__check::before {
+  border-color: var(--color-text-muted);
+  background: transparent;
+}
+
+[data-design='karoheft'] .task-item__check svg {
+  transform: rotate(-6deg) scale(1.25);
+  stroke-width: 3;
+}
+
+/* Termine: die Uhrzeit mit Textmarker angestrichen, im Heftrand */
+[data-design='karoheft'] .task-item--event {
+  margin-left: -66px;
+}
+
+[data-design='karoheft'] .task-item__when {
+  justify-content: flex-start;
+  min-width: 52px;
+  max-width: 52px;
+  min-height: 0;
+  padding: 0 3px;
+  border-radius: 2px 6px 3px 5px;
+  background: transparent;
+  color: var(--kh-marker-text);
+  font-weight: 700;
+  line-height: var(--kh);
+}
+
+[data-design='karoheft'] .task-item__when {
+  background: linear-gradient(var(--kh-marker), var(--kh-marker)) 0 3px / 100% 18px no-repeat;
+}
+
+[data-design='karoheft'] .task-item__when--all-day {
+  min-width: 58px;
+  max-width: 58px;
+  padding: 0 2px;
+  font-size: 0.625rem;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-design='karoheft'] .task-item__until {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: var(--kh);
+  opacity: 1;
+  color: var(--color-text-muted);
+}
+
+/* Jetzt: gestrichelte rote Linie mitten durch eine eigene Reihe */
+[data-design='karoheft'] .task-section__now {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: calc(var(--kh) * 2);
+  margin-left: -66px;
+  color: var(--kh-margin);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: var(--kh);
+}
+
+[data-design='karoheft'] .task-section__now-line {
+  flex: 1;
+  height: 0;
+  border-top: 2px dashed var(--kh-margin);
 }
 
 /* Plus-Knopf als Klecks */
@@ -287,18 +466,64 @@
   }
 }
 
-/* Kalender: je mehr los ist, desto dichter die Schraffur; Zahl mit Papierrand, damit sie lesbar bleibt */
+/* Kalender: Kopf zwei Reihen, Wochentage eine Reihe, jeder Tag zwei Reihen hoch */
+[data-design='karoheft'] .calendar-view {
+  margin: 0;
+}
+
+[data-design='karoheft'] .calendar-view__head {
+  align-items: flex-end;
+  min-height: calc(var(--kh) * 2);
+  margin: 0;
+}
+
 [data-design='karoheft'] .calendar-view__month {
+  font-size: 1.1875rem;
   font-weight: 700;
+  line-height: var(--kh);
+}
+
+[data-design='karoheft'] .calendar-view__nav {
+  width: 40px;
+  height: var(--kh);
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+[data-design='karoheft'] .calendar-view__grid {
+  gap: 0 4px;
+}
+
+[data-design='karoheft'] .calendar-view__weekday {
+  padding: 0;
+  line-height: var(--kh);
 }
 
 [data-design='karoheft'] .calendar-view__day {
-  border: 1.5px solid var(--color-border);
-  border-radius: 2px;
+  min-height: calc(var(--kh) * 2);
+  height: calc(var(--kh) * 2);
+  padding: 0 5px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  line-height: var(--kh);
   text-shadow:
     0 0 3px var(--kh-paper),
     0 0 3px var(--kh-paper),
     0 0 3px var(--kh-paper);
+}
+
+/* Je mehr los ist, desto dichter die Schraffur (mit etwas Luft zum Nachbartag) */
+[data-design='karoheft'] .calendar-view__day[class*='level-'] {
+  background-clip: content-box;
+  padding: 3px 5px 3px;
+  line-height: 18px;
+}
+
+[data-design='karoheft'] .calendar-view__day--level-0 {
+  padding: 0 5px;
+  line-height: var(--kh);
 }
 
 [data-design='karoheft'] .calendar-view__day--level-1 {
@@ -322,21 +547,74 @@
 /* Heute: rot eingekringelt */
 [data-design='karoheft'] .calendar-view__day--today {
   text-decoration: none;
-  border-color: var(--kh-margin);
-  border-width: 2.5px;
+  box-shadow: inset 0 0 0 2.5px var(--kh-margin);
   border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%;
 }
 
 [data-design='karoheft'] .calendar-view__day[aria-pressed='true'] {
   box-shadow: inset 0 0 0 2.5px var(--color-accent);
+  border-radius: 3px 6px 2px 5px;
 }
 
 [data-design='karoheft'] .calendar-view__event-dot {
   right: 4px;
-  bottom: 5px;
+  bottom: 4px;
   width: 16px;
   height: 6px;
   border: none;
   border-radius: 1px 3px 1px 3px;
   background: var(--kh-marker);
+}
+
+[data-design='karoheft'] .calendar-view__day-title {
+  margin: var(--kh) 0 0;
+  font-size: 1.1875rem;
+  line-height: var(--kh);
+}
+
+[data-design='karoheft'] .view-intro {
+  margin: var(--kh) 0 0;
+  line-height: var(--kh);
+}
+
+[data-design='karoheft'] .calendar-view__grid {
+  align-content: start;
+  min-height: 0;
+}
+
+[data-design='karoheft'] .calendar-view__weekday {
+  height: var(--kh);
+}
+
+/* Leere Bereiche: gestrichelter Rahmen genau um zwei Reihen */
+[data-design='karoheft'] .empty-state {
+  margin: 0;
+  padding: 0 14px;
+  border: none;
+  border-radius: 0;
+  outline: 2px dashed color-mix(in srgb, var(--color-accent) 45%, transparent);
+  outline-offset: -2px;
+  background: transparent;
+  line-height: var(--kh);
+}
+
+[data-design='karoheft'] .empty-state:not(.empty-state--compact) {
+  padding: var(--kh) 14px;
+}
+
+[data-design='karoheft'] .empty-state__text {
+  margin: 0;
+  line-height: var(--kh);
+}
+
+[data-design='karoheft'] .week-view__add {
+  width: 40px;
+  height: var(--kh);
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+[data-design='karoheft'] .task-item--event:has(.task-item__when--all-day) {
+  margin-left: -72px;
 }
